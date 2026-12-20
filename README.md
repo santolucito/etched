@@ -254,6 +254,21 @@ GitHub builds and publishes the site after every push to `main` (`.github/workfl
 python3 make_site.py _site
 ```
 
+## Run it on a real FPGA
+
+The circuits are only gates, so they can run as hardware. `fpga/` turns a circuit into Verilog and runs it on a cloud FPGA from [Manhattan Reasoning Gym](https://pypi.org/project/manhattan-reasoning-gym/) (`mrg`), a Lattice ECP5 board you program from Python. The host turns each clip into its 3,840 bits; the board runs the gates and counts the votes.
+
+```
+pip install numpy manhattan-reasoning-gym       # needs Python 3.12+ and Docker
+python3 fpga/make_verilog.py voice_en           # the circuit as Verilog
+python3 fpga/sim_check.py voice_en              # optional: check it in a simulator, no board needed
+mrg login
+mrg run fpga/app.py                             # build, program a board, hear the clips in voice/clips_en
+mrg reset                                       # free the board
+```
+
+Every vote the board sends back is checked against the plain-Python circuit. The digit circuit has run on a board this way and matched on every drawing; the voice circuits pass the simulator check. [`fpga/README.md`](fpga/README.md) has the register map, the other circuits and how to use your own clips.
+
 ## What is where
 
 | File | What it does |
@@ -270,6 +285,7 @@ python3 make_site.py _site
 | `viewer/shared.css`, `shared.js` | what both pages share: the look, vote bars, facts, credit, views and likes |
 | `viewer/schematic.js`, `network3d.js` | the circuit drawing and the 3D view, used by both pages |
 | `make_site.py` | puts both pages into one folder for the website |
+| `fpga/` | the circuits as Verilog, and running them on a cloud FPGA with `mrg` |
 | `etched_voice_circuit.json` | the finished Nepali circuit: every gate and its wiring |
 | `etched_voice_features.json` | everything needed to turn a recording into the same bits |
 | `etched_voice_en_*` | the same two files for the English circuit |
