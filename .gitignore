@@ -9,3 +9,5 @@ __pycache__/
 _site/
 docs/voice-race-plan.md
 voice/index_en.html
+# Verilog made by fpga/make_verilog.py
+fpga/build/
